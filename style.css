@@ -24,9 +24,9 @@ from{opacity:0;transform:translateY(14px)}
 @media (prefers-reduced-motion:reduce){
 *,::after,::before{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}
 }
-header{background:#fff;position:sticky;top:0;z-index:100;border-bottom:1px solid}
+header{background:#fff;position:sticky;top:0;z-index:100;border-bottom:1px solid lightgray}
 .nav-container{max-width:1280px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:0}
-a.logo{display:block;line-height:0;padding:.6rem 0}
+a.logo{display:block;line-height:0;padding:.6rem}
 img.logo{width:88px;height:auto;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);transition:transform .2s ease}
 a.logo:hover img.logo,img.main-logo:hover{transform:scale(1.06)}
 nav{display:flex;align-self:stretch;padding:.5rem;gap:4px}
@@ -42,16 +42,17 @@ nav{display:flex;align-self:stretch;padding:.5rem;gap:4px}
 .hero-section::before{content:"";position:absolute;top:0;left:0;width:100%;height:var(--hero-h);z-index:1;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
 .hero-content::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.42) 0,rgba(0,0,0,.5) 55%,transparent 100%)}
 .hero-section::after{content:"";position:absolute;top:0;left:0;width:100%;height:var(--hero-h);z-index:1;pointer-events:none;background:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.2) 45%,rgba(0,0,0,.2) 20%,#000 100%)}
-.highlight{display:block;margin:.4rem 0 1.75rem;color:#f4f4f5;font-size:var(--step-0);font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-wrap:balance;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.highlight{display:block;color:#f4f4f5;font-size:var(--step-0);font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-wrap:balance;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .main-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;border:2px solid #55555c;background:#1c1f22a1;transform:skewX(-12deg);text-decoration:none;cursor:pointer;transition:transform .25s ease,background-color .25s ease,border-color .25s ease,box-shadow .25s ease}
 .main-btn span{display:flex;align-items:center;min-height:48px;padding:0 1.75rem;color:#f4f4f5;text-transform:uppercase;font-size:.85rem;font-weight:700;line-height:1;letter-spacing:.04em;transform:skewX(12deg);transition:color .25s ease}
 .main-btn,.secondary-btn{background:0 0;border-color:#f4f4f5}
 .secondary-btn span{color:#f4f4f5}
 .hero-section h2{margin-bottom:0!important}
-.hero-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;min-height:var(--hero-h);padding:3rem 1.5rem 4rem;animation:hero-in .8s cubic-bezier(.25,1,.5,1) .15s backwards;justify-content:center;isolation:isolate}
+.hero-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;min-height:var(--hero-h);padding:0rem 1.5rem 5rem;animation:hero-in .8s cubic-bezier(.25,1,.5,1) .15s backwards;justify-content:center;isolation:isolate}
 .main-logo{display:block;width:min(320px,70vw);height:auto;transition:transform .2s ease}
-.highlight{font-size:clamp(1.0625rem,1.4vw,1.25rem);letter-spacing:.04em}
-.main-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem 1.5rem}
+.highlight{font-size:1.25rem;letter-spacing:.04em;margin-top:.5rem}
+.main-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem 1.5rem;margin-top:1rem}
+.subtitle{font-size:.9rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase;line-height:1.5}
 .main-btn:focus-visible,.main-btn:hover{background:var(--accent,var(--p1));border-color:var(--accent,var(--p1));transform:skewX(-12deg) translateY(-2px);box-shadow:0 6px 18px rgba(20,20,22,.14)}
 .main-btn:focus-visible span,.main-btn:hover span{color:var(--ink)}
 .main-btn:active{transform:skewX(-12deg)}
@@ -333,6 +334,5 @@ img.logo{width:72px}
 .char-content .grid,.grid{grid-template-columns:1fr}
 .details{width:100%}
 .play-highlight{font-size:.9rem;margin-bottom:2rem}
-.highlight{font-size:.9rem}
 .main-btn span{font-size:.8rem;padding:0 1.25rem}
 }
