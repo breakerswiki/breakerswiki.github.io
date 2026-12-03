@@ -10,6 +10,16 @@ const Wiki = (() => {
     let currentMatchupOpponents = {};
     let videoObserver = null;
 
+    const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Restarts a CSS animation class on an element
+    function replay(el, cls) {
+        if (!el) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+    }
+
     // Characters excluded from the matchup list
     const EXCLUDED_FROM_MATCHUPS = ['bai-hu'];
 
@@ -104,6 +114,21 @@ const Wiki = (() => {
     // =============================
     // FOOTER YEAR
     // =============================
+    function initScrollProgress() {
+        const header = document.querySelector('header');
+        if (!header) return;
+        let ticking = false;
+        const update = () => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            header.style.setProperty('--scroll', max > 0 ? Math.min(window.scrollY / max, 1).toFixed(4) : 0);
+            ticking = false;
+        };
+        const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        update();
+    }
+
     function initFooterYear() {
         const yearSpan = document.getElementById("about-year");
         if (yearSpan) yearSpan.textContent = new Date().getFullYear();
@@ -114,6 +139,15 @@ const Wiki = (() => {
     // NAVIGATION
     // =============================
     function showSection(sectionId, triggerBtn = null) {
+        // Cross-fade between pages with the View Transitions API when available
+        if (document.startViewTransition && !prefersReducedMotion()) {
+            document.startViewTransition(() => applySection(sectionId, triggerBtn, true));
+        } else {
+            applySection(sectionId, triggerBtn, false);
+        }
+    }
+
+    function applySection(sectionId, triggerBtn = null, instant = false) {
         document.querySelectorAll('.wiki-section').forEach(sec => sec.classList.remove('active'));
         document.querySelectorAll('.nav-link').forEach(btn => btn.classList.remove('active'));
 
@@ -130,7 +164,12 @@ const Wiki = (() => {
             if (fallbackBtn) fallbackBtn.classList.add('active');
         }
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelectorAll('.nav-link').forEach(btn => {
+            if (btn.classList.contains('active')) btn.setAttribute('aria-current', 'page');
+            else btn.removeAttribute('aria-current');
+        });
+
+        window.scrollTo({ top: 0, behavior: (instant || prefersReducedMotion()) ? 'instant' : 'smooth' });
 
         if (sectionId === 'characters') {
             const renderArea = document.getElementById('markdown-render');
@@ -193,9 +232,8 @@ const Wiki = (() => {
                 }
             });
 
-            renderArea.classList.remove('reveal-anim');
-            void renderArea.offsetWidth;
-            renderArea.classList.add('reveal-anim');
+            replay(renderArea, 'reveal-anim');
+            replay(document.querySelector('.character-bg'), 'swap');
 
             renderArea.innerHTML = `
                 <div class="char-header">${headerContent}</div>
@@ -236,6 +274,8 @@ const Wiki = (() => {
 
         const contentArea = document.getElementById('sub-content');
         if (!contentArea) return;
+
+        replay(contentArea, 'reveal-anim');
 
         if (category === 'matchups') {
             setupMatchupsSection(contentArea);
@@ -301,33 +341,43 @@ const Wiki = (() => {
         if (firstOpponentBtn) firstOpponentBtn.click();
     }
 
-    function loadOpponentMatchup(opponentId, triggerBtn = null) {
-        document.querySelectorAll('.matchup-opp-btn').forEach(btn => btn.classList.remove('active'));
+function loadOpponentMatchup(opponentId, triggerBtn = null) {
+    document.querySelectorAll('.matchup-opp-btn').forEach(btn => btn.classList.remove('active'));
 
-        if (triggerBtn) {
-            triggerBtn.classList.add('active');
-        } else {
-            const fallbackBtn = document.querySelector(`.matchup-opp-btn[data-opp="${opponentId}"]`);
-            if (fallbackBtn) fallbackBtn.classList.add('active');
-        }
-
-        const displayArea = document.getElementById('matchup-data-display');
-        if (!displayArea) return;
-
-        displayArea.classList.remove('reveal-anim');
-        void displayArea.offsetWidth;
-        displayArea.classList.add('reveal-anim');
-
-        const content = currentMatchupOpponents[opponentId.toLowerCase()];
-
-        if (!content) {
-            displayArea.innerHTML = '<p class="text-muted">No matchup data available for this opponent.</p>';
-            return;
-        }
-
-        displayArea.innerHTML = renderMarkdown(content);
-        scheduleVideoInit();
+    if (triggerBtn) {
+        triggerBtn.classList.add('active');
+    } else {
+        const fallbackBtn = document.querySelector(`.matchup-opp-btn[data-opp="${opponentId}"]`);
+        if (fallbackBtn) fallbackBtn.classList.add('active');
     }
+
+    const displayArea = document.getElementById('matchup-data-display');
+    if (!displayArea) return;
+
+    const content = currentMatchupOpponents[opponentId.toLowerCase()];
+
+    if (!content) {
+        displayArea.innerHTML = '<p class="text-muted">No matchup data available for this opponent.</p>';
+        replay(displayArea, 'reveal-anim');
+        return;
+    }
+
+    displayArea.innerHTML = renderMarkdown(content);
+
+    // Décalage léger sur les cartes / blocs enfants
+    if (!prefersReducedMotion()) {
+        Array.from(displayArea.children).forEach((child, index) => {
+            child.style.animationDelay = `${Math.min(index * 45, 225)}ms`;
+        });
+    } else {
+        Array.from(displayArea.children).forEach(child => {
+            child.style.animationDelay = '';
+        });
+    }
+
+    replay(displayArea, 'reveal-anim');
+    scheduleVideoInit();
+}
 
 
     // =============================
@@ -580,6 +630,7 @@ const Wiki = (() => {
     // =============================
     function init() {
         initFooterYear();
+        initScrollProgress();
         scheduleVideoInit();
     }
 
